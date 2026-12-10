@@ -25,9 +25,9 @@ public final class MKBXSUpdateController: MKSwiftBaseViewController {
     }()
 
     private lazy var dataList: [MKSwiftNormalTextCellModel] = []
-    private lazy var dfuModule = MKBXSDFUModule()
-    private lazy var nordicDFUModule = MKBXSNordicDFUModule()
-    private lazy var atmosicDFUModule = MKBXSAtmosicDFUModule()
+    private var dfuModule = MKBXSDFUModule()
+    private var nordicDFUModule = MKBXSNordicDFUModule()
+    private var atmosicDFUModule = MKBXSAtmosicDFUModule()
 
     private var monitorQueue: DispatchQueue?
     private var monitorSource: DispatchSourceFileSystemObject?
@@ -86,6 +86,7 @@ public final class MKBXSUpdateController: MKSwiftBaseViewController {
         }
 
         if deviceType == .atmosic {
+            atmosicDFUModule = MKBXSAtmosicDFUModule()
             atmosicDFUModule.updateWithFileUrl(filePath, progressBlock: { _ in
             }, sucBlock: { [weak self] in
                 MKSwiftHudManager.shared.showHUD(with: "Update firmware successfully!", in: self?.view, isPenetration: false)

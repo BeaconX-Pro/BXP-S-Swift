@@ -1,6 +1,6 @@
 //
 //  MKBXSAtmosicDFUModule.swift
-//  MKSwiftBeaconXModule
+//  MKBXPSSwiftProject
 //
 
 import Foundation
@@ -12,8 +12,6 @@ import MKBaseSwiftModule
 private let atmosicDfuDomain = "com.moko.atmosicDfuDomain"
 
 public final class MKBXSAtmosicDFUModule: NSObject, @unchecked Sendable {
-
-    // MARK: - Properties
 
     private let bleManager: BleManager = .shared
     private var otaManager: OtaTaskManager?
@@ -31,19 +29,10 @@ public final class MKBXSAtmosicDFUModule: NSObject, @unchecked Sendable {
     private var failedBlock: ((Error) -> Void)?
 
     private let observerName = "MKBXSAtmosicDFUModule"
-    private let scanTimeout: TimeInterval = 30.0
-    private var originalStdout: Int32 = -1
-
-    // MARK: - Lifecycle
+    private let scanTimeout: TimeInterval = 15.0
 
     public override init() {
         super.init()
-    }
-
-    deinit {
-        restoreConsoleLog()
-        bleManager.unregisterBleManagerDelegate(observerName)
-        bleManager.shutdown()
     }
 
     // MARK: - Public
@@ -85,20 +74,6 @@ public final class MKBXSAtmosicDFUModule: NSObject, @unchecked Sendable {
 
     // MARK: - Private
 
-    private func suppressConsoleLog() {
-        guard originalStdout < 0 else { return }
-        originalStdout = dup(STDOUT_FILENO)
-        freopen("/dev/null", "w", stdout)
-    }
-
-    private func restoreConsoleLog() {
-        guard originalStdout >= 0 else { return }
-        fflush(stdout)
-        dup2(originalStdout, STDOUT_FILENO)
-        close(originalStdout)
-        originalStdout = -1
-    }
-
     private func startOTA(filePath: String,
                           deviceIdentifier: String,
                           progressBlock: ((CGFloat) -> Void)?,
@@ -115,21 +90,17 @@ public final class MKBXSAtmosicDFUModule: NSObject, @unchecked Sendable {
         self.sucBlock = sucBlock
         self.failedBlock = failedBlock
 
-        suppressConsoleLog()
+        bleManager.invoke()
+        bleManager.setFileLoggingEnabled(false)
+        bleManager.registerBleManagerDelegate(observerName, self)
 
         otaManager = OtaTaskManager(bleManager: bleManager)
         otaManager?.registerObserver(observerName: observerName, observer: self)
         otaManager?.registerOtaInfoObserver(observerName: observerName, observer: self)
         otaManager?.setForceNoTestBoot(true)
 
-        bleManager.unregisterBleManagerDelegate(observerName)
-        bleManager.shutdown()
-
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             guard let self = self, !self.isConnected else { return }
-            self.bleManager.invoke()
-            self.bleManager.setFileLoggingEnabled(false)
-            self.bleManager.registerBleManagerDelegate(self.observerName, self)
             self.isScanning = true
             self.bleManager.scanPeripherals()
 
@@ -154,7 +125,6 @@ public final class MKBXSAtmosicDFUModule: NSObject, @unchecked Sendable {
             self.otaManager = nil
             self.bleManager.unregisterBleManagerDelegate(self.observerName)
             self.bleManager.shutdown()
-            self.restoreConsoleLog()
         }
     }
 

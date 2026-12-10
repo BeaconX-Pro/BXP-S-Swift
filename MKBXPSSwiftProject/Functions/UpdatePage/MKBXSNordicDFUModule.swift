@@ -125,6 +125,6 @@ extension MKBXSNordicDFUModule: DFUProgressDelegate {
 extension MKBXSNordicDFUModule: LoggerDelegate {
 
     public func logWith(_ level: LogLevel, message: String) {
-        print("[NordicDFU] \(level): \(message)")
+        // 不输出升级日志
     }
 }
