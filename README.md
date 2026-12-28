@@ -48,8 +48,8 @@ The device broadcast information includes whether a password is required when co
 ## Installation
 
 This repository ships the SDK through Swift Package Manager. The package exposes
-**only the SDK** (`MKBXPSSensorSDK`); the example App in this repository is for
-demonstration only and is not part of the package.
+**only the SDK** (`MKBXPSSensorSDK`), so adding the dependency loads the SDK and
+nothing else.
 
 The binary `MKBXPSSwiftProject/blelib.xcframework` is declared as a `.binaryTarget`
 inside `Package.swift`, so it is delivered together with the package — an
