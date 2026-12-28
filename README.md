@@ -69,7 +69,7 @@ and add the product to your target:
 .target(
     name: "YourApp",
     dependencies: [
-        .product(name: "MKBXPSSensorSDK", package: "MKBXPSSensorSDK")
+        .product(name: "MKBXPSSensorSDK", package: "BXP-S-Swift")
     ]
 )
 ```
