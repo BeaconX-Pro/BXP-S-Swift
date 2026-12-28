@@ -45,21 +45,46 @@ The device broadcast information includes whether a password is required when co
 * Xcode 16+, due to the DFU Framework based on Swift, so please use a high version of Xcode to develop;
 * iOS18, we limit the minimum iOS system version to 18.0；
 
-### Import to Project
+## Installation
 
-The SDK source code is located in the `SDK` folder of this repository. Add the `SDK` folder to your project, and add the following dependencies through Swift Package Manager:
+This repository ships the SDK through Swift Package Manager. The package exposes
+**only the SDK** (`MKBXPSSensorSDK`); the example App in this repository is for
+demonstration only and is not part of the package.
+
+The binary `MKBXPSSwiftProject/blelib.xcframework` is declared as a `.binaryTarget`
+inside `Package.swift`, so it is delivered together with the package — an
+integrator does **not** need to drag the framework into the project manually.
+
+Add the package to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/MOKO-iOS-Base-Library/MKSwiftBleModule.git", from: "1.1.0")
-.package(url: "https://github.com/NordicSemiconductor/IOS-DFU-Library.git", from: "4.17.0")
+dependencies: [
+    .package(url: "https://github.com/BeaconX-Pro/BXP-S-Swift.git", branch: "main")
+]
 ```
 
-Or add them via Xcode: File → Add Packages... and enter the repository URL.
-
-Then import the base Bluetooth module:
+and add the product to your target:
 
 ```swift
-import MKSwiftBleModule
+.target(
+    name: "YourApp",
+    dependencies: [
+        .product(name: "MKBXPSSensorSDK", package: "MKBXPSSensorSDK")
+    ]
+)
+```
+
+Or in Xcode: File → Add Packages... and enter
+`https://github.com/BeaconX-Pro/BXP-S-Swift.git`, then select the
+`MKBXPSSensorSDK` library.
+
+The package pulls in its own dependencies (`MKSwiftBleModule`, `MKBaseSwiftModule`)
+and links `CoreBluetooth` automatically. It is built with **Default Actor Isolation =
+MainActor**, so a Swift 6.2 toolchain (Xcode 26.2+) is required on the integration side.
+Then import the SDK:
+
+```swift
+import MKBXPSSensorSDK
 ```
 
 ## Start Developing
